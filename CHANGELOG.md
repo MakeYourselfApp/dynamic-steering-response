@@ -2,6 +2,10 @@
 
 All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.1] - 2026-12-11
+### Changed
+- Drift mode: realistic self-centering with intent-aware modulation (hold relief, return assist); documented boundary against automatic countersteer.
+
 ## [0.3.0] - 2026-12-11
 ### Added
 - Steering-feel model: gentle car-like self-centering with mode-dependent hold relief (`docs/STEERING_FEEL.md`, `simulation/feedback_model.py`).
