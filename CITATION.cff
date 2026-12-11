@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you reference the DSR concept, please cite it and credit its creator."
+title: "Dynamic Steering Response (DSR)"
+type: software
+authors:
+  - name: "Szalony i Nie Pokonany"
+abstract: "An open-source experimental concept exploring adaptive steering response based on steering angle, angular velocity, and driver-applied torque. Experimental concept; not validated."
+repository-code: "https://github.com/MakeYourselfApp/dynamic-steering-response"
+url: "https://github.com/MakeYourselfApp/dynamic-steering-response"
+license: MIT
+date-released: "2026-12-11"
+keywords: [steering, steer-by-wire, variable-ratio steering, vehicle dynamics, drifting, concept]

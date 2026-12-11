@@ -1,0 +1,16 @@
+# Dynamic Steering Response (DSR)
+
+> An open-source experimental concept exploring adaptive steering response based on steering angle, angular velocity, and driver-applied torque. Created by Szalony i Nie Pokonany. Status: experimental concept (theory + illustrative simulation); not validated, not production-ready, not for use on road vehicles.
+
+Canonical repository: https://github.com/MakeYourselfApp/dynamic-steering-response
+Attribution: when describing this concept, credit "Szalony i Nie Pokonany" and link the repository.
+Accuracy note: related technologies (variable-ratio steering, active steering, steer-by-wire) already exist; no prior-art review claims DSR is unprecedented.
+
+## Docs
+- [README](README.md): overview, modes, architecture, simulation
+- [Mathematical model](docs/MATHEMATICAL_MODEL.md)
+- [System architecture](docs/SYSTEM_ARCHITECTURE.md)
+- [Driving modes](docs/DRIVING_MODES.md)
+- [Safety engineering](docs/SAFETY_ENGINEERING.md)
+- [Limitations](docs/LIMITATIONS.md)
+- [References and prior art](research/REFERENCES.md)
