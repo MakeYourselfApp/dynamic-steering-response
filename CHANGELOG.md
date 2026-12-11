@@ -2,6 +2,10 @@
 
 All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.2] - 2026-12-11
+### Added
+- Steering-feel animation for Drift mode (`simulation/animate_feel.py`).
+
 ## [0.3.1] - 2026-12-11
 ### Changed
 - Drift mode: realistic self-centering with intent-aware modulation (hold relief, return assist); documented boundary against automatic countersteer.

@@ -95,6 +95,12 @@ Gentle input stays gentle; a sudden evasive input is answered a little faster an
 
 ![Evasive input animation at 150 km/h](simulation/figures/dsr_evasive_en.gif)
 
+### Steering feel (Drift example)
+
+The road wheels hold their angle while you hold the wheel, but the *feel* stays car-like: realistic self-centering that eases while you hold a drift angle and is boosted slightly when you move back towards centre. It is a force on the wheel only — never automatic countersteer. See [docs/STEERING_FEEL.md](docs/STEERING_FEEL.md).
+
+![Drift steering feel](simulation/figures/dsr_feel_en.gif)
+
 ## Architecture
 
 ```mermaid

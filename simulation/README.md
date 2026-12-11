@@ -24,6 +24,8 @@ python conceptual_model.py --show     # open plot windows
 
 * **Fig. 6** — steering feel (`feedback_model.py`): holding 60° on a roundabout and letting go; hold relief per mode.
 
+* **Steering-feel animation** — `figures/dsr_feel_en.gif`, `dsr_feel_vertical_en.mp4` (`python animate_feel.py`).
+
 Built-in checks: hold property, centre consistency, angle and rate limits.
 
 ## Figures

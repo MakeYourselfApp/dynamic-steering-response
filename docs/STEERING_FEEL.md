@@ -64,6 +64,10 @@ Drift scenario (`python simulation/feedback_model.py`, second table): driver hol
 
 Reading: realistic centering costs more holding effort than the earlier light version, intent-awareness recovers part of that effort (1.46 vs 2.06 N·m) and gives the quickest natural return (0.61 s). All values are illustrative.
 
+![Drift steering-feel animation](../simulation/figures/dsr_feel_en.gif)
+
+*Animation (`python simulation/animate_feel.py`): same driver, three feedback profiles — the bars show the driver's torque and the centering torque. Vertical 9:16 version: `simulation/figures/dsr_feel_vertical_en.mp4`.*
+
 ## Open questions
 
 * The torque numbers are plausible orders of magnitude only, not measured.
