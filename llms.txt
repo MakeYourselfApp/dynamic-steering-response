@@ -8,6 +8,7 @@ Accuracy note: related technologies (variable-ratio steering, active steering, s
 
 ## Docs
 - [README](README.md): overview, modes, architecture, simulation
+- [Why DSR? benefits and use cases (hypotheses)](docs/WHY_DSR.md)
 - [Mathematical model](docs/MATHEMATICAL_MODEL.md)
 - [System architecture](docs/SYSTEM_ARCHITECTURE.md)
 - [Driving modes](docs/DRIVING_MODES.md)

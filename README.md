@@ -31,6 +31,22 @@ Conventional steering maps steering-wheel angle to road-wheel angle with a fixed
 
 Intended context (all hypothetical): track and drift cars, and — in a heavily constrained "Street" mode — high-performance road cars such as a BMW M3-class sports sedan. See [docs/PROJECT_VISION.md](docs/PROJECT_VISION.md).
 
+## Why DSR?
+
+Steering is a compromise between calm and direct. DSR explores whether *how* the driver turns the wheel — not only *where* it ends up — can add useful response, while the wheel keeps behaving like a normal steering wheel.
+
+| Hypothesis (not yet validated) | Where it could help |
+|---|---|
+| Faster input → quicker, somewhat larger road-wheel response | Drifting, slalom, chicanes, track driving |
+| Calm input → calm, predictable response | Everyday driving in Street mode |
+| Partial boost for sudden input, capped by grip | Evasive input at highway speed |
+| Selectable Street / Sport / Drift modes | One car, several characters (e.g. a sports-sedan class vehicle) |
+| Open, documented, bounded law | Simulators, research, education |
+
+Would it make life easier? **Possibly, in specific situations** — and only if it proves predictable to drivers. That is exactly what this project wants to find out. Full discussion: [docs/WHY_DSR.md](docs/WHY_DSR.md).
+
+**What makes the formulation distinctive:** hold-preserving (no auto-centring), centre-consistent, bounded authority, three distinct inputs (angle, velocity, torque), explicit modes, and safety documentation built in. Related ideas exist — see [prior art](research/REFERENCES.md).
+
 ## How DSR works
 
 DSR is a conceptual **steer-by-wire** law that uses three driver inputs plus vehicle speed:
