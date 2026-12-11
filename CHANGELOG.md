@@ -2,6 +2,10 @@
 
 All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.3] - 2026-12-11
+### Added
+- Roadmap in README.
+
 ## [0.3.2] - 2026-12-11
 ### Added
 - Steering-feel animation for Drift mode (`simulation/animate_feel.py`).

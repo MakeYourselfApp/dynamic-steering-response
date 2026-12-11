@@ -150,6 +150,21 @@ Example output (90° wheel angle held, 15 m/s) — road-wheel angle in degrees:
 
 More figures and notes: [simulation/README.md](simulation/README.md).
 
+## Roadmap
+
+| Stage | Goal | Status |
+|---|---|---|
+| 0. Concept | Vision, architecture, mathematical model, driving modes, safety discussion | ✅ Done (v0.3) |
+| 1. Illustrative simulation | Law, high-speed evasive input, steering feel, animations | ✅ Done |
+| 2. Prior-art review | Systematic literature and patent review; position DSR relative to existing work | 🔲 Open — help wanted ([discussion](https://github.com/MakeYourselfApp/dynamic-steering-response/discussions/1)) |
+| 3. Vehicle model | Couple the law to a bicycle model with tyre saturation; analyse yaw stability and sensitivity | 🔲 Planned |
+| 4. Stability analysis | Gain bounds and passivity analysis including the force-feedback loop | 🔲 Planned |
+| 5. Driver-in-the-loop study | Simulator study of predictability, learning and workload vs. fixed/variable ratio | 🔲 Planned |
+| 6. Functional-safety concept | HARA, ASIL allocation, FMEA/FTA, fault-injection simulation (paper level) | 🔲 Planned |
+| 7. Test-bench discussion | Only by qualified parties, only after stages 2–6; never on public roads without approval | ⏸ Not started |
+
+Details: [docs/FUTURE_RESEARCH.md](docs/FUTURE_RESEARCH.md). Want to help? Pick a stage, open an issue or discussion, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Research objectives
 
 1. Complete a proper **prior-art review** (literature and patents) — DSR is *not* claimed to be unprecedented.
