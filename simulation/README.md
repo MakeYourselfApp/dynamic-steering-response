@@ -22,6 +22,8 @@ python conceptual_model.py --show     # open plot windows
 * **Fig. 5** — evasive input at 150 km/h: faster response, angle capped by an assumed grip limit.
 * **Evasive animation** — `figures/dsr_evasive_en.gif` and `dsr_evasive_vertical_en.mp4` (`python animate.py evasive en`; road-wheel angles drawn ×6 for visibility).
 
+* **Fig. 6** — steering feel (`feedback_model.py`): holding 60° on a roundabout and letting go; hold relief per mode.
+
 Built-in checks: hold property, centre consistency, angle and rate limits.
 
 ## Figures
@@ -30,6 +32,7 @@ Built-in checks: hold property, centre consistency, angle and rate limits.
 ![fig3](figures/fig3_modes_reversal.png)
 ![fig4](figures/fig4_ratio_vs_speed.png)
 ![fig5](figures/fig5_evasive_high_speed.png)
+![fig6](figures/fig6_steering_feel.png)
 
 ## Caveats
 No vehicle, tyre, actuator or driver model; torque is a crude proxy; parameters are hypotheses. See [../docs/LIMITATIONS.md](../docs/LIMITATIONS.md).

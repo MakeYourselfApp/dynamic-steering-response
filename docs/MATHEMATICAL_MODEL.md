@@ -60,7 +60,7 @@ Speed-dependent variable ratio — `δ = θ / i(v)` — is also established (see
 
 ### Properties by construction
 
-1. **Hold:** (5) is zero when `dθ = 0`, so `Δ` and `δ_base` are constant and `δ_cmd` holds. There is no auto-centring.
+1. **Hold:** (5) is zero when `dθ = 0`, so `Δ` and `δ_base` are constant and `δ_cmd` holds. The law itself adds no automatic return. (Gentle, car-like self-centering of the *steering wheel* is produced separately by the feedback actuator — see [STEERING_FEEL.md](STEERING_FEEL.md).)
 2. **Centre consistency:** at `θ = 0`, (6) forces `Δ = 0`, so the wheel at centre always maps to straight road wheels, even after rapid inputs.
 3. **Bounded authority:** `δ_cmd ∈ [(1−κ s)δ_base, (1+κ s)δ_base]` before saturation and rate limiting.
 4. **Speed safety:** authority shrinks with `s(v)` as speed rises; the quick-input (velocity) term is only partly restored at high speed by `e`, and the road-wheel angle is always capped by the grip-based limit (9).

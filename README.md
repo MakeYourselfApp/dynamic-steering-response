@@ -45,7 +45,7 @@ Steering is a compromise between calm and direct. DSR explores whether *how* the
 
 Would it make life easier? **Possibly, in specific situations** — and only if it proves predictable to drivers. That is exactly what this project wants to find out. Full discussion: [docs/WHY_DSR.md](docs/WHY_DSR.md).
 
-**What makes the formulation distinctive:** hold-preserving (no auto-centring), centre-consistent, bounded authority, three distinct inputs (angle, velocity, torque), explicit modes, and safety documentation built in. Related ideas exist — see [prior art](research/REFERENCES.md).
+**What makes the formulation distinctive:** hold-preserving (the law adds no automatic return; steering feel stays car-like and eases while you hold the wheel), centre-consistent, bounded authority, three distinct inputs (angle, velocity, torque), explicit modes, and safety documentation built in. Related ideas exist — see [prior art](research/REFERENCES.md).
 
 ## How DSR works
 
@@ -62,8 +62,8 @@ Velocity and torque are **distinct signals**: a driver can turn quickly with lit
 
 Core principles preserved from conventional steering:
 
-* The steering wheel stays where the driver leaves it.
-* The road wheels hold their commanded angle — **no automatic return-to-centre** merely because input stops.
+* While the driver holds or stops moving the wheel, the road wheels **hold their commanded angle** — the control law adds no automatic return.
+* **Steering feel stays car-like:** a gentle, mode-dependent self-centering torque from the feedback actuator returns the wheel when you let go, and it is **eased while you deliberately hold the wheel** (roundabout, drift). See [docs/STEERING_FEEL.md](docs/STEERING_FEEL.md).
 * **The driver remains responsible for steering.** DSR never countersteers on its own.
 * A rapid input can yield a faster and larger road-wheel response than a slow one at the same wheel angle.
 

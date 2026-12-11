@@ -10,7 +10,7 @@ Use three driver inputs — steering-wheel angle, angular velocity and applied t
 
 ## Principles
 1. The wheel and road wheels **hold position** when the driver stops.
-2. **No automatic return-to-centre** and no autonomous countersteer.
+2. **No automatic return added by the control law** (the road wheels hold their angle while the driver holds the wheel) and no autonomous countersteer. Car-like, gentle self-centering is provided by the feedback actuator and eased while the driver deliberately holds the wheel — see [STEERING_FEEL.md](STEERING_FEEL.md).
 3. **The driver stays responsible.**
 4. **Bounded authority**, reduced with speed.
 5. **Honesty about status:** concept, not a validated product.

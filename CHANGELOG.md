@@ -2,6 +2,12 @@
 
 All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.0] - 2026-12-11
+### Added
+- Steering-feel model: gentle car-like self-centering with mode-dependent hold relief (`docs/STEERING_FEEL.md`, `simulation/feedback_model.py`).
+### Changed
+- Clarified that the DSR control law adds no automatic return while the steering feel remains car-like.
+
 ## [0.2.0] - 2026-12-11
 ### Added
 - High-speed evasive-input behaviour: partial evasive boost of the velocity term and a speed-dependent, grip-based road-wheel angle limit; new figure and animation; docs updated.

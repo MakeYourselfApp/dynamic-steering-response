@@ -33,5 +33,8 @@ Intended for closed courses only. Concept-level safeguards: selectable only when
 ## Figures
 See `simulation/figures/fig3_modes_reversal.png` and `fig4_ratio_vs_speed.png` (illustrative).
 
+## Steering feel per mode
+Self-centering torque and hold relief differ by mode (Street 3.0 N·m / 0.50, Sport 3.5 N·m / 0.40, Drift 2.0 N·m / 0.70). In every mode the wheel returns gently when released and is eased while the driver holds it. See [STEERING_FEEL.md](STEERING_FEEL.md).
+
 ## High-speed behaviour
 At highway and track speeds all modes reduce the dynamic contribution and cap the road-wheel angle by an assumed grip limit. Street adds no evasive boost; Sport and Drift restore part of the quick-input response so that a sudden evasive input is answered faster, still within the grip cap. See [MATHEMATICAL_MODEL.md](MATHEMATICAL_MODEL.md#3b-high-speed-evasive-input-hypothesis).

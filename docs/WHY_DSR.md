@@ -38,7 +38,7 @@ Possibly — in specific situations, and only if it proves predictable to driver
 
 Related ideas exist (see [prior art](../research/REFERENCES.md)). The DSR design choices are:
 
-1. **Hold-preserving:** the road wheels keep their angle when the driver stops — no auto-centring.
+1. **Hold-preserving:** the control law adds no automatic return, so the road wheels keep their angle while the driver holds the wheel. Gentle, car-like self-centering is added separately as steering feel, eased while you hold the wheel (roundabout, drift) — [STEERING_FEEL.md](STEERING_FEEL.md).
 2. **Centre-consistent:** wheel straight always means road wheels straight.
 3. **Bounded authority:** the dynamic contribution is a limited band around the base mapping.
 4. **Three distinct inputs:** angle, angular velocity and torque are not conflated.

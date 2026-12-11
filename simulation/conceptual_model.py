@@ -108,7 +108,7 @@ def dsr(t: np.ndarray, theta: np.ndarray, tau: np.ndarray, v: float, p: Params) 
         delta_cmd = clip(delta_b + Delta, +-min(delta_max, grip_limit(v))), then rate-limited
 
     Properties by construction:
-      * theta constant  ->  Delta, delta_b constant  ->  delta_cmd holds (no auto-centering).
+      * theta constant  ->  Delta, delta_b constant  ->  delta_cmd holds (the law adds no automatic return; steering feel is in feedback_model.py).
       * theta == 0      ->  |Delta| <= 0              ->  delta_cmd = 0  (centre consistency).
       * |delta_cmd - delta_b| <= kappa*|delta_b|      ->  bounded authority.
     """
