@@ -12,3 +12,5 @@
 * **Prior art not reviewed.** Similar ideas may exist, including patents; novelty is not claimed.
 * **Regulatory status unknown.** Steering-system regulations may restrict such behaviour.
 * **Not safe for road use.** See [SAFETY_ENGINEERING.md](SAFETY_ENGINEERING.md).
+* **Grip limit is a crude assumption.** `δ_lim(v)` uses a kinematic estimate with an assumed lateral capability and understeer allowance; real limits depend on tyres, surface, load and vehicle state.
+* **High-speed benefit is unproven and modest in the model**; Street/Sport may give less angle than a fixed ratio at speed.

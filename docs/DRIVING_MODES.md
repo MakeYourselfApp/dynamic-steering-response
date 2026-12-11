@@ -14,6 +14,8 @@ Modes select parameter sets for the same DSR law ([MATHEMATICAL_MODEL.md](MATHEM
 | Road-wheel rate limit | 150 °/s | 250 °/s | 400 °/s |
 | Road-wheel angle limit | 35° | 38° | 45° |
 | Speed attenuation `v₀` | 30 m/s | 40 m/s | 60 m/s |
+| High-speed evasive boost `e` | 0 | 0.5 | 0.5 |
+| Assumed lateral capability `a_y` | 6 m/s² | 8 m/s² | 10 m/s² |
 
 ## Street Mode
 Conservative response; small dynamic contribution; strong speed attenuation. Prioritises stability and comfort. Default mode on every ignition cycle.
@@ -30,3 +32,6 @@ Intended for closed courses only. Concept-level safeguards: selectable only when
 
 ## Figures
 See `simulation/figures/fig3_modes_reversal.png` and `fig4_ratio_vs_speed.png` (illustrative).
+
+## High-speed behaviour
+At highway and track speeds all modes reduce the dynamic contribution and cap the road-wheel angle by an assumed grip limit. Street adds no evasive boost; Sport and Drift restore part of the quick-input response so that a sudden evasive input is answered faster, still within the grip cap. See [MATHEMATICAL_MODEL.md](MATHEMATICAL_MODEL.md#3b-high-speed-evasive-input-hypothesis).

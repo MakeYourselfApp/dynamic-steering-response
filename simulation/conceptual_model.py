@@ -46,11 +46,13 @@ class Params:
     delta_max: float     # road-wheel angle limit           [rad]
     rate_max: float      # road-wheel rate limit            [rad/s]
     omega_tc: float = 0.02  # velocity filter time constant [s]
+    evasive: float = 0.0    # high-speed evasive boost of the velocity term, 0..1 [-]
+    ay_grip: float = 6.0    # assumed lateral-acceleration capability for the angle limit [m/s^2]
 
 
-STREET = Params("Street", 14.0, 0.10, 450 * DEG, 0.00, 0.15, 400 * DEG, 0.10, 6.0, 0.10, 30.0, 35 * DEG, 150 * DEG)
-SPORT = Params("Sport", 12.0, 0.08, 450 * DEG, 0.10, 0.35, 350 * DEG, 0.20, 6.0, 0.25, 40.0, 38 * DEG, 250 * DEG)
-DRIFT = Params("Drift", 10.0, 0.05, 450 * DEG, 0.15, 0.60, 300 * DEG, 0.30, 6.0, 0.45, 60.0, 45 * DEG, 400 * DEG)
+STREET = Params("Street", 14.0, 0.10, 450 * DEG, 0.00, 0.15, 400 * DEG, 0.10, 6.0, 0.10, 30.0, 35 * DEG, 150 * DEG, evasive=0.0, ay_grip=6.0)
+SPORT = Params("Sport", 12.0, 0.08, 450 * DEG, 0.10, 0.35, 350 * DEG, 0.20, 6.0, 0.25, 40.0, 38 * DEG, 250 * DEG, evasive=0.5, ay_grip=8.0)
+DRIFT = Params("Drift", 10.0, 0.05, 450 * DEG, 0.15, 0.60, 300 * DEG, 0.30, 6.0, 0.45, 60.0, 45 * DEG, 400 * DEG, evasive=0.5, ay_grip=10.0)
 MODES = (STREET, SPORT, DRIFT)
 
 # "Component" variants used to isolate the three DSR inputs (Sport baseline)
@@ -72,6 +74,24 @@ def authority(p: Params, v: float) -> float:
     return 1.0 / (1.0 + (v / p.v0) ** 2)
 
 
+def evasive_authority(p: Params, v: float) -> float:
+    """Authority of the velocity term: s(v) blended towards 1 above ~20 m/s (72 km/h) by `evasive`."""
+    h = min(1.0, max(0.0, (v - 20.0) / 15.0))
+    s = authority(p, v)
+    return s + p.evasive * h * (1.0 - s)
+
+
+WHEELBASE = 2.8     # m (assumed)
+UNDERSTEER = 2.5    # allowance factor on the kinematic angle (assumed)
+
+
+def grip_limit(p: Params, v: float) -> float:
+    """Speed-dependent road-wheel angle limit from an assumed lateral-acceleration capability."""
+    if v < 1.0:
+        return p.delta_max
+    return min(p.delta_max, UNDERSTEER * p.ay_grip * WHEELBASE / (v * v))
+
+
 def fixed_ratio(theta: np.ndarray, ratio_fixed: float = 14.0) -> np.ndarray:
     """Conventional fixed-ratio steering: delta = theta / i."""
     return theta / ratio_fixed
@@ -85,7 +105,7 @@ def dsr(t: np.ndarray, theta: np.ndarray, tau: np.ndarray, v: float, p: Params) 
         g         = s(v) * ( a_omega*tanh(|omega|/omega_ref) + a_tau*tanh(|tau|/tau_ref) )
         dDelta    = g * dtheta / i(v)                      (integrates only while theta moves)
         Delta     = clip(Delta, -kappa*|delta_b|, +kappa*|delta_b|)
-        delta_cmd = clip(delta_b + Delta, +-delta_max), then rate-limited
+        delta_cmd = clip(delta_b + Delta, +-min(delta_max, grip_limit(v))), then rate-limited
 
     Properties by construction:
       * theta constant  ->  Delta, delta_b constant  ->  delta_cmd holds (no auto-centering).
@@ -98,21 +118,23 @@ def dsr(t: np.ndarray, theta: np.ndarray, tau: np.ndarray, v: float, p: Params) 
     omega_f = 0.0
     i_v = ratio(p, v)
     s_v = authority(p, v)
+    s_w = evasive_authority(p, v)
+    d_lim = grip_limit(p, v)
     for k in range(1, n):
         dt = t[k] - t[k - 1]
         dtheta = theta[k] - theta[k - 1]
         alpha = dt / (p.omega_tc + dt)
         omega_f += alpha * (dtheta / dt - omega_f)          # low-pass velocity estimate
 
-        g = s_v * (p.a_omega * math.tanh(abs(omega_f) / p.omega_ref)
-                   + p.a_tau * math.tanh(abs(tau[k]) / p.tau_ref))
+        g = (s_w * p.a_omega * math.tanh(abs(omega_f) / p.omega_ref)
+             + s_v * p.a_tau * math.tanh(abs(tau[k]) / p.tau_ref))
         delta_b = theta[k] / i_v * (1.0 + p.a_theta * abs(theta[k]) / p.theta_max)
 
         big_delta += g * dtheta / i_v
-        bound = p.kappa * s_v * abs(delta_b)
+        bound = p.kappa * s_w * abs(delta_b)
         big_delta = max(-bound, min(bound, big_delta))
 
-        target = max(-p.delta_max, min(p.delta_max, delta_b + big_delta))
+        target = max(-d_lim, min(d_lim, delta_b + big_delta))
         step = max(-p.rate_max * dt, min(p.rate_max * dt, target - delta[k - 1]))
         delta[k] = delta[k - 1] + step
     return delta
@@ -177,6 +199,20 @@ def print_examples() -> None:
         tau = torque_from_motion(theta, 4.0)
         row = [fixed_ratio(theta)[-1] / DEG] + [dsr(T, theta, tau, v, p)[-1] / DEG for p in MODES]
         print(f"{t_ramp:>9.1f}s {row[0]:>11.2f} {row[1]:>8.2f} {row[2]:>8.2f} {row[3]:>8.2f}")
+
+
+V_HIGH = 150 / 3.6   # 41.7 m/s
+
+
+def print_evasive() -> None:
+    print(f"\nExample: 20 deg wheel input held, v = {V_HIGH * 3.6:.0f} km/h (road-wheel angle, deg)")
+    print(f"{'ramp time':>10} {'fixed 14:1':>11} {'Street':>8} {'Sport':>8} {'Drift':>8}")
+    print(f"{'limit':>10} {'-':>11} " + " ".join(f"{grip_limit(p, V_HIGH) / DEG:>8.2f}" for p in MODES))
+    for t_ramp in (1.5, 0.15):
+        theta = ramp_hold(20, 0.2, t_ramp)
+        tau = torque_from_motion(theta, 4.0)
+        row = [fixed_ratio(theta)[-1] / DEG] + [dsr(T, theta, tau, V_HIGH, p)[-1] / DEG for p in MODES]
+        print(f"{t_ramp:>9.2f}s {row[0]:>11.2f} {row[1]:>8.2f} {row[2]:>8.2f} {row[3]:>8.2f}")
 
 
 # --------------------------------------------------------------------------- #
@@ -267,6 +303,25 @@ def make_plots(show: bool) -> None:
     fig.tight_layout()
     fig.savefig(FIG_DIR / "fig4_ratio_vs_speed.png", dpi=130)
 
+    # Figure 5: evasive input at 150 km/h - faster response, angle limited by assumed grip
+    fig, ax = plt.subplots(2, 1, figsize=(9, 7), sharex=True)
+    theta = ramp_hold(20, 0.3, 0.15) - ramp_hold(20, 1.5, 0.3)
+    tau = torque_from_motion(theta, 4.0)
+    ax[0].plot(T, theta / DEG, color="k")
+    ax[0].set_ylabel("steering wheel angle [deg]")
+    ax[1].plot(T, fixed_ratio(theta) / DEG, color="gray", label="fixed 14:1")
+    for p in (SPORT, DRIFT):
+        l, = ax[1].plot(T, dsr(T, theta, tau, V_HIGH, p) / DEG, label=f"DSR {p.name}")
+        ax[1].axhline(grip_limit(p, V_HIGH) / DEG, color=l.get_color(), ls=":", lw=1)
+    ax[1].set_ylabel("road-wheel angle [deg]")
+    ax[1].set_xlabel("time [s]")
+    ax[0].set_title(f"Evasive input at {V_HIGH * 3.6:.0f} km/h: faster response, angle capped by assumed grip (dotted)\n{note}")
+    for a in ax:
+        a.grid(alpha=0.3)
+    ax[1].legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(FIG_DIR / "fig5_evasive_high_speed.png", dpi=130)
+
     print(f"[ok] figures written to {FIG_DIR}")
     if show:
         plt.show()
@@ -280,6 +335,7 @@ def main() -> None:
     print("DSR conceptual simulation - ILLUSTRATIVE ONLY, not a validated vehicle controller.")
     run_checks()
     print_examples()
+    print_evasive()
     if not args.no_plot:
         make_plots(args.show)
 

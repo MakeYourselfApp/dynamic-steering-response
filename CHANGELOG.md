@@ -2,6 +2,10 @@
 
 All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.0] - 2026-12-11
+### Added
+- High-speed evasive-input behaviour: partial evasive boost of the velocity term and a speed-dependent, grip-based road-wheel angle limit; new figure and animation; docs updated.
+
 ## [0.1.1] - 2026-12-11
 ### Added
 - Animated comparison (`simulation/animate.py`), discussion link in README.

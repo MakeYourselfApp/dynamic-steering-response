@@ -39,9 +39,19 @@ def smooth(x):
     return x * x * (3 - 2 * x)
 
 
-# Scenariusz: wolny skręt -> powrót -> SZYBKI skręt -> powrót. Ten sam kąt końcowy: 90°.
-theta = 90 * DEG * (smooth((t - 0.5) / 2.0) - smooth((t - 3.5) / 2.0)
-                    + smooth((t - 6.5) / 0.2) - smooth((t - 8.3) / 0.25))
+import sys
+SCEN = "evasive" if "evasive" in sys.argv[1:] else "basic"
+MAG = 1.0
+if SCEN == "basic":
+    # wolny skręt -> powrót -> SZYBKI skręt -> powrót. Ten sam kąt końcowy: 90°.
+    theta = 90 * DEG * (smooth((t - 0.5) / 2.0) - smooth((t - 3.5) / 2.0)
+                        + smooth((t - 6.5) / 0.2) - smooth((t - 8.3) / 0.25))
+else:
+    # 150 km/h: spokojna jazda (8°), nagły unik (do 28° w 0.15 s), powrót, wolny powrót do 0
+    V = 150 / 3.6
+    MAG = 6.0   # kąty kół są małe - rysowane x6 dla czytelności
+    theta = DEG * (8 * smooth((t - 0.5) / 2.0) + 20 * smooth((t - 4.0) / 0.15)
+                   - 20 * smooth((t - 5.5) / 0.2) - 8 * smooth((t - 6.5) / 2.0))
 w = np.gradient(theta, t)
 tau = 0.8 * w + 4.0 * np.tanh(w / 0.2)                 # prosty zamiennik momentu (ilustracja)
 
@@ -54,7 +64,10 @@ TXT = {
   ylab_sw="wheel [deg]", ylab_rw="road [deg]", xlab="time [s]",
   p0="Start: steering wheel straight", p1="SLOW turn to the right", p2="Wheel held - road wheels hold their angle",
   p3="Slow return", p4="Wheel straight", p5="FAST turn - same 90 deg wheel angle!",
-  p6="Wheel held - DSR keeps the larger road-wheel angle", p7="Fast return"),
+  p6="Wheel held - DSR keeps the larger road-wheel angle", p7="Fast return",
+  e0="150 km/h: straight ahead", e1="150 km/h: gentle, slow steering input", e2="OBSTACLE! Sudden fast steering input",
+  e3="Wheel held - DSR keeps a slightly larger angle, capped by grip", e4="Fast return", e5="Slow return to straight",
+  mag="road-wheel angles drawn x6 for visibility", speed="Speed: 150 km/h",),
  "pl": dict(fixed="Stałe przełożenie 14:1", sport="DSR – tryb Sport", drift="DSR – tryb Drift",
   title="Dynamic Steering Response (DSR) - concept by Szalony i Nie Pokonany",
   foot="Illustrative concept - NOT a validated controller. Not for use in road vehicles.",
@@ -62,7 +75,10 @@ TXT = {
   ylab_sw="wheel [deg]", ylab_rw="road [deg]", xlab="time [s]",
   p0="Start: kierownica prosto", p1="WOLNY ruch kierownicą w prawo", p2="Trzymamy kierownicę – koła też trzymają kąt",
   p3="Wolny powrót kierownicy", p4="Kierownica prosto", p5="SZYBKI ruch kierownicą – ten sam kąt 90°!",
-  p6="Trzymamy kierownicę – DSR dalej trzyma większy kąt kół", p7="Szybki powrót"),
+  p6="Trzymamy kierownicę – DSR dalej trzyma większy kąt kół", p7="Szybki powrót",
+  e0="150 km/h: prosto", e1="150 km/h: delikatny, wolny ruch kierownicą", e2="PRZESZKODA! Nagły, szybki ruch kierownicą",
+  e3="Trzymamy kierownicę – DSR daje nieco większy kąt, ograniczony przyczepnością", e4="Szybki powrót", e5="Wolny powrót do prostej",
+  mag="kąty kół rysowane x6 dla czytelności", speed="Prędkość: 150 km/h",),
 }
 def L(k): return TXT[LANG][k]
 
@@ -75,6 +91,9 @@ def series():
 
 
 def phase_text(tt):
+    if SCEN == "evasive":
+        k = 0 if tt < 0.5 else 1 if tt < 3.9 else 2 if tt < 4.2 else 3 if tt < 5.5 else 4 if tt < 6.5 else 5
+        return L(f"e{k}")
     k = 0 if tt < 0.5 else 1 if tt < 2.5 else 2 if tt < 3.5 else 3 if tt < 5.5 else 4 if tt < 6.5 else 5 if tt < 6.7 else 6 if tt < 8.3 else 7
     return L(f"p{k}")
 
@@ -124,8 +143,8 @@ def render(vertical: bool):
     fig.text(*r_title, L("title"),
              ha="center", va="center", fontsize=fs(11), weight="bold")
     ph = fig.text(*r_phase, "", ha="center", va="center", fontsize=fs(12), color="#b00020", weight="bold")
-    fig.text(0.5, 0.008, L("foot"),
-             ha="center", va="bottom", fontsize=fs(7.5), color="#555")
+    fig.text(0.5, 0.008, (L("speed") + "  |  " + L("mag") + ("\n" if vertical else "  |  ") if SCEN == "evasive" else "") + L("foot"),
+             ha="center", va="bottom", fontsize=fs(6.8 if SCEN == "evasive" else 7.5), color="#555")
 
     # kierownica
     ax = fig.add_axes(r_wheel); ax.set_xlim(-1.7, 1.7); ax.set_ylim(-2.3, 1.9); ax.set_aspect("equal"); ax.axis("off")
@@ -177,7 +196,7 @@ def render(vertical: bool):
         sw_txt.set_text(f"{math.degrees(th):.0f}°")
         sw_sub.set_text(L("turn").format(abs(th) / (2 * math.pi)).replace(".", L("dec")))
         for (a, wheels, arrows, txt, col), (_, d, _) in zip(car_axes, SERIES):
-            place_wheels(a, wheels, arrows, d[k], col)
+            place_wheels(a, wheels, arrows, d[k] * MAG, col)
             txt.set_text(f"{L('wheels')}{math.degrees(d[k]):.1f}°".replace(".", L("dec")))
         for c in cur: c.set_xdata([tt, tt])
         fig.canvas.draw()
@@ -207,6 +226,8 @@ def save(frames, stem):
 
 if __name__ == "__main__":
     import sys
-    for LANG in (sys.argv[1:] or ["en", "pl"]):
-        save(render(False), f"dsr_animation_{LANG}")
-        save(render(True), f"dsr_animation_vertical_{LANG}")
+    for LANG in ([x for x in sys.argv[1:] if x in ("en", "pl")] or ["en", "pl"]):
+        base = "dsr_evasive" if SCEN == "evasive" else "dsr_animation"
+        if SCEN != "evasive" or not (OUT / f"dsr_evasive_{LANG}.mp4").exists():
+            save(render(False), f"{base}_{LANG}")
+        save(render(True), f"{base}_vertical_{LANG}")

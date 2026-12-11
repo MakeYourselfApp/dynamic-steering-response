@@ -40,16 +40,21 @@ Speed-dependent variable ratio — `δ = θ / i(v)` — is also established (see
 
 (3) s(v)  = 1 / (1 + (v / v₀)²)                           speed attenuation, 0 < s ≤ 1
 
-(4) g     = s(v) · [ a_ω · tanh(|ω| / ω_ref) + a_τ · tanh(|τ| / τ_ref) ]
+(4) g     = s_ω(v) · a_ω · tanh(|ω| / ω_ref) + s(v) · a_τ · tanh(|τ| / τ_ref)
 
 (5) dΔ    = g · dθ / i(v)
 
-(6) |Δ| ≤ κ · s(v) · |δ_base|
+(6) |Δ| ≤ κ · s_ω(v) · |δ_base|
 
-(7) δ_cmd = sat_{±δ_max}( δ_base + Δ ),  |δ̇_cmd| ≤ rate_max
+(7) δ_cmd = sat_{±δ_lim(v)}( δ_base + Δ ),  |δ̇_cmd| ≤ rate_max
+
+(8) s_ω(v) = s(v) + e · h(v) · (1 − s(v)),   h(v) = clip((v − 20 m/s) / 15 m/s, 0, 1)
+
+(9) δ_lim(v) = min( δ_max,  U · a_y · L / v² )          grip-based angle limit
 ```
 
 * `tanh` saturates the velocity and torque contributions so extreme inputs cannot produce unbounded gain.
+* `e` ∈ [0,1] is the *evasive* parameter (Street 0, Sport 0.5, Drift 0.5); `a_y` is an assumed lateral-acceleration capability (6 / 8 / 10 m/s²); `L = 2.8 m` wheelbase and `U = 2.5` understeer allowance are assumed.
 * `a_ω`, `a_τ`, `a_θ` are mode-dependent weights; `ω_ref`, `τ_ref` normalise the signals.
 * The effective ratio during motion is `i_dyn ≈ i(v) / (1 + g)`, bounded below by `i(v) / (1 + κ s(v))`.
 
@@ -58,12 +63,28 @@ Speed-dependent variable ratio — `δ = θ / i(v)` — is also established (see
 1. **Hold:** (5) is zero when `dθ = 0`, so `Δ` and `δ_base` are constant and `δ_cmd` holds. There is no auto-centring.
 2. **Centre consistency:** at `θ = 0`, (6) forces `Δ = 0`, so the wheel at centre always maps to straight road wheels, even after rapid inputs.
 3. **Bounded authority:** `δ_cmd ∈ [(1−κ s)δ_base, (1+κ s)δ_base]` before saturation and rate limiting.
-4. **Speed safety:** authority shrinks with `s(v)` as speed rises.
+4. **Speed safety:** authority shrinks with `s(v)` as speed rises; the quick-input (velocity) term is only partly restored at high speed by `e`, and the road-wheel angle is always capped by the grip-based limit (9).
 5. **Direction-sensitive:** `dΔ` carries the sign of `dθ`, so quick motion towards centre also reduces `Δ`, keeping behaviour symmetric.
 
 ### Why incremental, not instantaneous?
 
 A naive `δ = θ/i · (1 + k|ω|)` would make the road wheels *snap back* the moment the driver stops turning (`ω → 0`) — violating the requirement that the front wheels maintain their commanded angle. The incremental form avoids this.
+
+## 3b. High-speed evasive input **[Hypothesis]**
+
+Intended behaviour: at 100–200 km/h gentle input produces gentle steering, while a sudden, fast input (an evasive manoeuvre) is answered with a quicker, somewhat stronger road-wheel response — **never beyond what the tyres can plausibly support**. Rate of response and amplitude are therefore treated separately: the velocity term is only mildly attenuated at speed (`s_ω`, eq. 8), while amplitude is capped by a speed-dependent angle limit (eq. 9).
+
+Simulation result (`python simulation/conceptual_model.py`), 20° wheel input held at 150 km/h, road-wheel angle:
+
+| Ramp time | Fixed 14:1 | Street | Sport | Drift |
+|---|---|---|---|---|
+| grip limit (9) | – | 1.39° | 1.85° | 2.31° |
+| 1.5 s (slow) | 1.43° | 1.12° | 1.39° | 1.89° |
+| 0.15 s (fast) | 1.43° | 1.14° | 1.53° | 2.29° |
+
+Reading: a fast input gives ≈ +10 % (Sport) and ≈ +21 % (Drift) more road-wheel angle than a slow input of the same wheel angle, and Drift reaches its limit. Because the high-speed base ratio is slow (≈ 15–16:1), Street and Sport can still produce **less** angle than a fixed 14:1 ratio. The benefit at speed is modest by design: amplitude is bounded by physics, not by the controller. Whether this improves real evasive-manoeuvre performance is **unknown** and needs vehicle-model and driver-in-the-loop studies. The wheels do not return by themselves: a fast return requires the driver to return the wheel quickly.
+
+![Evasive input at 150 km/h](../simulation/figures/fig5_evasive_high_speed.png)
 
 ## 4. Mode parameters used in the simulation **[Hypothesis]**
 
@@ -80,6 +101,8 @@ A naive `δ = θ/i · (1 + k|ω|)` would make the road wheels *snap back* the mo
 | `v₀` [m/s] | 30 | 40 | 60 |
 | `δ_max` | 35° | 38° | 45° |
 | `rate_max` | 150 °/s | 250 °/s | 400 °/s |
+| `e` (evasive) | 0 | 0.5 | 0.5 |
+| `a_y` [m/s²] | 6 | 8 | 10 |
 
 ## 5. Example calculation
 

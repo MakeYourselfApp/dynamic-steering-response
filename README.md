@@ -73,6 +73,12 @@ Because `Δ` changes only when `θ` changes, the commanded angle holds when the 
 
 All values are hypotheses. Drift mode does **not** countersteer automatically. Details: [docs/DRIVING_MODES.md](docs/DRIVING_MODES.md).
 
+### High-speed behaviour (150 km/h example)
+
+Gentle input stays gentle; a sudden evasive input is answered a little faster and stronger, but the road-wheel angle is always capped by a speed-dependent, grip-based limit. In the model a fast 20° wheel input at 150 km/h gives about +10 % (Sport) and +21 % (Drift) more road-wheel angle than a slow one — a modest effect by design, and Street/Sport can still give less than a fixed ratio at that speed. Wheels never return by themselves. Details and numbers: [docs/MATHEMATICAL_MODEL.md](docs/MATHEMATICAL_MODEL.md#3b-high-speed-evasive-input-hypothesis).
+
+![Evasive input animation at 150 km/h](simulation/figures/dsr_evasive_en.gif)
+
 ## Architecture
 
 ```mermaid

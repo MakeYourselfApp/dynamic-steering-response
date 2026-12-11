@@ -28,7 +28,8 @@ This project gives **no instructions for modifying vehicles or for bypassing, di
 | **Communication interruption** | Stale commands | Timeouts, message counters/CRC, redundant buses, defined safe state |
 | **Unexpected steering command** | Uncommanded road-wheel angle | Hard angle/rate limits independent of the DSR law; command-versus-driver-intent monitor |
 | **Excessive sensitivity** | Over-steer reaction, oscillation (PIO) | Authority cap `κ`, `tanh` saturation, driver-in-the-loop testing, mode-dependent limits |
-| **High-speed instability** | Yaw instability at speed | `s(v)` authority attenuation, speed-dependent limits, ESC integration, lateral-acceleration-based limits |
+| **High-speed instability** | Yaw instability at speed | `s(v)` authority attenuation, speed-dependent grip-based angle limit `δ_lim(v)` (also bounds evasive-input response), ESC integration, lateral-acceleration-based limits |
+| **Evasive over-reaction** — a sudden input at 150 km/h producing a strong road-wheel response | Spin-out, rollover risk | Evasive boost only partial and capped by `δ_lim(v)`; amplitude limited by physics-based envelope; driver-in-the-loop validation required |
 | **Mode misuse** — Drift mode selected on public road at speed | Dangerous behaviour | Mode gating (stationary selection, closed-course lock), clear indication, default to Street on every ignition cycle |
 | **Force-feedback loop interaction** | Torque-driven instability | Passivity analysis, separate bandwidths, bounded `τ` contribution |
 | **Cybersecurity** | Remote or physical tampering | Authenticated messaging, secure boot, ISO/SAE 21434 process (see [SECURITY.md](../SECURITY.md)) |
